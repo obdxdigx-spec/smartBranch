@@ -1,4 +1,5 @@
 import express from 'express'
+import rateLimit from 'express-rate-limit'
 import { errorMiddleware } from './shared/middleware/error.middleware'
 import { authRouter } from './modules/auth/auth.router'
 import { bankingRouter } from './modules/banking/banking.router'
@@ -6,6 +7,23 @@ import { bankingRouter } from './modules/banking/banking.router'
 export function createApp() {
   const app = express()
   app.use(express.json())
+
+  const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,  // 15 minutes
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'RATE_LIMITED', message: 'Too many requests, please try again later' },
+  })
+  app.use(limiter)
+
+  const otpLimiter = rateLimit({
+    windowMs: 60 * 1000,       // 1 minute
+    max: 5,
+    keyGenerator: (req) => req.body?.mobile ?? req.ip,
+    message: { error: 'RATE_LIMITED', message: 'Too many OTP requests' },
+  })
+  app.use('/api/v1/auth/otp/send', otpLimiter)
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() })
