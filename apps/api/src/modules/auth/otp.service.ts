@@ -21,7 +21,8 @@ export const otpService = {
       const ttl = await redis.ttl(lockKey(mobile))
       throw Errors.otpLocked(Math.ceil(ttl / 60))
     }
-    const otp = String(Math.floor(100000 + Math.random() * 900000))
+    const { randomInt } = await import('crypto')
+    const otp = String(randomInt(100000, 1000000))
     await redis.set(otpKey(mobile), otp, { EX: OTP_TTL })
     await redis.del(attemptsKey(mobile))
     return otp
@@ -35,8 +36,12 @@ export const otpService = {
     }
 
     const stored = await redis.get(otpKey(mobile))
-    if (!stored || stored !== otp) {
+    if (!stored) {
+      throw Errors.invalidOtp()  // expired — don't burn attempts
+    }
+    if (stored !== otp) {
       const attempts = await redis.incr(attemptsKey(mobile))
+      if (attempts === 1) await redis.expire(attemptsKey(mobile), OTP_TTL)
       if (attempts >= MAX_ATTEMPTS) {
         await redis.set(lockKey(mobile), '1', { EX: LOCKOUT_TTL })
         await redis.del(otpKey(mobile))

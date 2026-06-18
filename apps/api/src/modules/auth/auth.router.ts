@@ -8,7 +8,7 @@ import { Errors, AppError } from '../../shared/errors'
 import { logger } from '../../shared/logger'
 
 export const authRouter = Router()
-const adapter = createAdapter() as any  // MockAdapter has getCustomerByMobile
+const adapter = createAdapter()
 
 authRouter.post('/otp/send', async (req: Request, res: Response, next: NextFunction) => {
   const { mobile } = req.body
@@ -20,7 +20,7 @@ authRouter.post('/otp/send', async (req: Request, res: Response, next: NextFunct
     // In production: call SMS gateway. In dev: log OTP.
     logger.info('OTP generated', { mobile })
     if (process.env.NODE_ENV !== 'production') {
-      logger.info(`[DEV] OTP for ${mobile}: ${otp}`)
+      logger.info('[DEV] OTP generated', { mobile, otp })
     }
     await audit.log({ actorType: 'customer', module: 'auth', operation: 'otp_send', status: 'success' })
     res.json({ message: 'OTP sent to your registered mobile number' })
@@ -31,7 +31,7 @@ authRouter.post('/otp/send', async (req: Request, res: Response, next: NextFunct
 
 authRouter.post('/otp/verify', async (req: Request, res: Response, next: NextFunction) => {
   const { mobile, otp } = req.body
-  if (!mobile || !otp) {
+  if (!mobile || typeof mobile !== 'string' || !otp || typeof otp !== 'string') {
     return next(new AppError(400, 'mobile and otp are required', 'VALIDATION_ERROR'))
   }
   try {

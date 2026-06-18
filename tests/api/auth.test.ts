@@ -17,6 +17,7 @@ jest.mock('redis', () => {
       store[key] = { value: String(next) }
       return next
     }),
+    expire: jest.fn().mockResolvedValue(1),
   }
 
   return {

@@ -12,4 +12,5 @@ export interface CBSAdapter {
   getBalance(accountId: string): Promise<BalanceResult>
   getStatement(req: StatementRequest): Promise<Transaction[]>
   getAccountDetails(accountId: string): Promise<Account>
+  getCustomerByMobile(mobile: string): Promise<string | null>
 }
