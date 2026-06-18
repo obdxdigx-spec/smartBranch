@@ -78,11 +78,16 @@ describe('GET /api/v1/accounts/:id/balance', () => {
     })
   })
 
-  it('returns 404 for account not owned by customer', async () => {
+  it('returns 404 for account not owned by authenticated customer (IDOR check)', async () => {
     const res = await request
-      .get('/api/v1/accounts/UNKNOWN/balance')
+      .get('/api/v1/accounts/OTHER-CUSTOMER-ACC001/balance')
       .set('Authorization', `Bearer ${token}`)
     expect(res.status).toBe(404)
+  })
+
+  it('returns 401 for balance without token', async () => {
+    const res = await request.get(`/api/v1/accounts/${accountId}/balance`)
+    expect(res.status).toBe(401)
   })
 })
 
@@ -100,5 +105,10 @@ describe('GET /api/v1/accounts/:id/statement', () => {
       .get(`/api/v1/accounts/${accountId}/statement`)
       .set('Authorization', `Bearer ${token}`)
     expect(res.status).toBe(400)
+  })
+
+  it('returns 401 for statement without token', async () => {
+    const res = await request.get(`/api/v1/accounts/${accountId}/statement?from=2026-01-01&to=2026-06-18`)
+    expect(res.status).toBe(401)
   })
 })

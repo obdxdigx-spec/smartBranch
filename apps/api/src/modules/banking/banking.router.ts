@@ -25,7 +25,7 @@ bankingRouter.get('/accounts/:id/balance', async (req: Request, res: Response, n
 bankingRouter.get('/accounts/:id/statement', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { from, to } = req.query
-    if (!from || !to) throw new AppError(400, 'from and to date params required', 'VALIDATION_ERROR')
+    if (typeof from !== 'string' || typeof to !== 'string') throw new AppError(400, 'from and to date params required', 'VALIDATION_ERROR')
     const customerId = (req as any).customerId
     const txns = await bankingService.getStatement(customerId, {
       accountId: req.params.id,
