@@ -1,0 +1,46 @@
+export const config = {
+  nodeEnv: process.env.NODE_ENV ?? 'development',
+  port: parseInt(process.env.PORT ?? '3000', 10),
+  jwtSecret: requireEnv('JWT_SECRET'),
+  encryptionKey: requireEnv('ENCRYPTION_KEY'),
+  postgres: {
+    host: process.env.POSTGRES_HOST ?? 'postgres',
+    port: parseInt(process.env.POSTGRES_PORT ?? '5432', 10),
+    database: requireEnv('POSTGRES_DB'),
+    user: requireEnv('POSTGRES_USER'),
+    password: requireEnv('POSTGRES_PASSWORD'),
+  },
+  redis: {
+    url: requireEnv('REDIS_URL'),
+  },
+  cbs: {
+    adapter: (process.env.CBS_ADAPTER ?? 'mock') as 'mock' | 'flexcube',
+    flexcube: {
+      readMode: (process.env.FLEXCUBE_READ_MODE ?? 'db') as 'db' | 'webservice',
+      writeMode: 'webservice' as const,
+      ws: {
+        baseUrl: process.env.FLEXCUBE_WS_BASE_URL ?? '',
+        username: process.env.FLEXCUBE_WS_USERNAME ?? '',
+        password: process.env.FLEXCUBE_WS_PASSWORD ?? '',
+      },
+      db: {
+        host: process.env.FLEXCUBE_DB_HOST ?? '',
+        port: parseInt(process.env.FLEXCUBE_DB_PORT ?? '1521', 10),
+        service: process.env.FLEXCUBE_DB_SERVICE ?? 'FCUBS',
+        username: process.env.FLEXCUBE_DB_USERNAME ?? '',
+        password: process.env.FLEXCUBE_DB_PASSWORD ?? '',
+        poolSize: parseInt(process.env.FLEXCUBE_DB_POOL_SIZE ?? '10', 10),
+      },
+    },
+  },
+  sms: {
+    gatewayUrl: process.env.SMS_GATEWAY_URL ?? '',
+    apiKey: process.env.SMS_GATEWAY_API_KEY ?? '',
+  },
+}
+
+function requireEnv(key: string): string {
+  const val = process.env[key]
+  if (!val) throw new Error(`Missing required environment variable: ${key}`)
+  return val
+}
