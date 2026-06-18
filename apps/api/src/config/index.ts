@@ -1,7 +1,7 @@
 export const config = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: parseInt(process.env.PORT ?? '3000', 10),
-  jwtSecret: requireEnv('JWT_SECRET'),
+  jwtSecret: requireJwtSecret(),
   encryptionKey: requireEnv('ENCRYPTION_KEY'),
   postgres: {
     host: process.env.POSTGRES_HOST ?? 'postgres',
@@ -42,5 +42,11 @@ export const config = {
 function requireEnv(key: string): string {
   const val = process.env[key]
   if (!val) throw new Error(`Missing required environment variable: ${key}`)
+  return val
+}
+
+function requireJwtSecret(): string {
+  const val = requireEnv('JWT_SECRET')
+  if (val.length < 32) throw new Error('JWT_SECRET must be at least 32 characters')
   return val
 }

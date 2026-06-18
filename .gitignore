@@ -1,0 +1,8 @@
+.env
+node_modules/
+dist/
+package-lock.json
+apps/api/node_modules/
+apps/api/dist/
+apps/backoffice/node_modules/
+apps/backoffice/dist/
