@@ -2,7 +2,7 @@ export const config = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: parseInt(process.env.PORT ?? '3000', 10),
   jwtSecret: requireJwtSecret(),
-  encryptionKey: requireEnv('ENCRYPTION_KEY'),
+  encryptionKey: requireEncryptionKey(),
   postgres: {
     host: process.env.POSTGRES_HOST ?? 'postgres',
     port: parseInt(process.env.POSTGRES_PORT ?? '5432', 10),
@@ -48,5 +48,14 @@ function requireEnv(key: string): string {
 function requireJwtSecret(): string {
   const val = requireEnv('JWT_SECRET')
   if (val.length < 32) throw new Error('JWT_SECRET must be at least 32 characters')
+  return val
+}
+
+function requireEncryptionKey(): string {
+  const val = requireEnv('ENCRYPTION_KEY')
+  if (!/^[0-9a-fA-F]{64}$/.test(val))
+    throw new Error('ENCRYPTION_KEY must be 64 hex characters (32 bytes)')
+  if (val === '0'.repeat(64))
+    throw new Error('ENCRYPTION_KEY must not be the all-zero default — generate a secure random key')
   return val
 }

@@ -9,8 +9,10 @@ services:
       - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - backoffice_dist:/usr/share/nginx/html/backoffice:ro
     depends_on:
-      - api
-      - backoffice
+      api:
+        condition: service_healthy
+      backoffice:
+        condition: service_completed_successfully
 
   api:
     build:
@@ -25,6 +27,12 @@ services:
     volumes:
       - ./apps/api:/app
       - /app/node_modules
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   backoffice:
     image: node:20-alpine

@@ -8,6 +8,8 @@ export function createApp() {
   const app = express()
   app.use(express.json())
 
+  // TODO Phase 2: replace in-memory store with Redis store before horizontal scale
+  // (rate limits will not be shared across multiple API instances with in-memory store)
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,  // 15 minutes
     max: 100,

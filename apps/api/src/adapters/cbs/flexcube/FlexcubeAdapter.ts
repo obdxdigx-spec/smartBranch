@@ -3,6 +3,8 @@ import { Account, Transaction, StatementRequest } from '../../../shared/types'
 import { FlexcubeWebServiceClient } from './FlexcubeWebServiceClient'
 import { FlexcubeDBReader } from './FlexcubeDBReader'
 import { config } from '../../../config'
+import { Errors } from '../../../shared/errors'
+import { logger } from '../../../shared/logger'
 
 export class FlexcubeAdapter implements CBSAdapter {
   private ws: FlexcubeWebServiceClient
@@ -31,7 +33,7 @@ export class FlexcubeAdapter implements CBSAdapter {
   async getStatement(req: StatementRequest): Promise<Transaction[]> {
     if (this.readMode === 'db') return this.db.getStatement(req)
     // Web service statement fetch — not implemented in Phase 1
-    throw new Error('Statement via web service not implemented in Phase 1')
+    throw Errors.cbsUnavailable()
   }
 
   async getAccounts(customerId: string): Promise<Account[]> {
@@ -39,13 +41,16 @@ export class FlexcubeAdapter implements CBSAdapter {
   }
 
   async getAccountDetails(accountId: string): Promise<Account> {
+    // TODO Phase 2: implement direct account lookup by ID
     const accounts = await this.getAccounts('')
     const found = accounts.find(a => a.id === accountId)
-    if (!found) throw new Error(`Account ${accountId} not found`)
+    if (!found) throw Errors.accountNotFound(accountId)
     return found
   }
 
   async getCustomerByMobile(_mobile: string): Promise<string | null> {
-    throw new Error('getCustomerByMobile not implemented in FlexcubeAdapter — requires host integration')
+    // TODO Phase 2: implement mobile-to-customer lookup via FLEXCUBE host
+    logger.warn('getCustomerByMobile not implemented in FlexcubeAdapter — returning null, auth will produce 401')
+    return null
   }
 }

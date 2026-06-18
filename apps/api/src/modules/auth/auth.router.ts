@@ -20,7 +20,7 @@ authRouter.post('/otp/send', async (req: Request, res: Response, next: NextFunct
     // In production: call SMS gateway. In dev: log OTP.
     logger.info('OTP generated', { mobile })
     if (process.env.NODE_ENV !== 'production') {
-      logger.info('[DEV] OTP generated', { mobile, otp })
+      logger.info('[DEV] OTP generated — check your SMS stub or use a test endpoint to retrieve it', { mobile })
     }
     await audit.log({ actorType: 'customer', module: 'auth', operation: 'otp_send', status: 'success' })
     res.json({ message: 'OTP sent to your registered mobile number' })

@@ -26,7 +26,12 @@ export const bankingService = {
       throw Errors.cbsUnavailable()
     }
     const owned = accounts.find(a => a.id === accountId)
-    if (!owned) throw Errors.accountNotFound(accountId)
+    if (!owned) {
+      await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking',
+        operation: 'get_balance', resourceId: accountId, status: 'failure',
+        metadata: { reason: 'ownership_check_failed' } })
+      throw Errors.accountNotFound(accountId)
+    }
     try {
       const result = await adapter.getBalance(accountId)
       await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_balance', resourceId: accountId, status: 'success' })
@@ -46,7 +51,12 @@ export const bankingService = {
       throw Errors.cbsUnavailable()
     }
     const owned = accounts.find(a => a.id === req.accountId)
-    if (!owned) throw Errors.accountNotFound(req.accountId)
+    if (!owned) {
+      await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking',
+        operation: 'get_statement', resourceId: req.accountId, status: 'failure',
+        metadata: { reason: 'ownership_check_failed' } })
+      throw Errors.accountNotFound(req.accountId)
+    }
     try {
       const txns = await adapter.getStatement(req)
       await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_statement', resourceId: req.accountId, status: 'success' })
