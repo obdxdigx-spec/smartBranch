@@ -1,7 +1,7 @@
 import express from 'express'
 import { errorMiddleware } from './shared/middleware/error.middleware'
 import { authRouter } from './modules/auth/auth.router'
-import { authMiddleware } from './shared/middleware/auth.middleware'
+import { bankingRouter } from './modules/banking/banking.router'
 
 export function createApp() {
   const app = express()
@@ -12,9 +12,7 @@ export function createApp() {
   })
 
   app.use('/api/v1/auth', authRouter)
-
-  // Protected routes — authMiddleware enforces JWT on all /api/v1/accounts routes
-  app.use('/api/v1/accounts', authMiddleware)
+  app.use('/api/v1', bankingRouter)
 
   app.use(errorMiddleware)
   return app
