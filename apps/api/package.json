@@ -2,7 +2,7 @@
   "name": "@smartbranch/api",
   "version": "1.0.0",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && cp -r src/adapters/cbs/flexcube/queries dist/adapters/cbs/flexcube/",
     "dev": "ts-node-dev --respawn src/index.ts",
     "test": "jest",
     "test:watch": "jest --watch"
