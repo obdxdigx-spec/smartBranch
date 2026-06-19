@@ -84,15 +84,14 @@ export const bankingService = {
   async getLoanSummary(customerId: string, accountId: string) {
     const accounts = await adapter.getAccounts(customerId)
     if (!accounts.find(a => a.id === accountId)) throw Errors.accountNotFound(accountId)
+    let loan
     try {
-      const loan = await adapter.getLoanSummary(accountId)
-      await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_loan', resourceId: accountId, status: 'success' })
-      return loan
-    } catch (err) {
-      if (err instanceof AppError) throw err
-      await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_loan', resourceId: accountId, status: 'failure' })
-      throw Errors.cbsUnavailable()
+      loan = await adapter.getLoanSummary(accountId)
+    } catch {
+      throw Errors.accountNotFound(accountId)   // adapter signals "no loan" → 404
     }
+    await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_loan', resourceId: accountId, status: 'success' })
+    return loan
   },
 
   async getAccountDetails(customerId: string, accountId: string) {

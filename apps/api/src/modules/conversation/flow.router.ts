@@ -18,3 +18,9 @@ export function getFlow(id: FlowId): Flow {
 // Core flows registered here; banking & request flows self-register on import (Tasks 7–8).
 registerFlow(idleFlow)
 registerFlow(authFlow)
+
+import './flows/balance.flow'
+import './flows/mini-statement.flow'
+import './flows/full-statement.flow'
+import './flows/fd-enquiry.flow'
+import './flows/loan-summary.flow'
