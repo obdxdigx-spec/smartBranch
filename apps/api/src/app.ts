@@ -5,6 +5,7 @@ import { authRouter } from './modules/auth/auth.router'
 import { bankingRouter } from './modules/banking/banking.router'
 import { requestsRouter } from './modules/requests/requests.router'
 import { whatsappRouter } from './modules/whatsapp/whatsapp.router'
+import { kycRouter } from './modules/kyc/kyc.router'
 
 export function createApp() {
   const app = express()
@@ -38,8 +39,9 @@ export function createApp() {
   })
 
   app.use('/api/v1/auth', authRouter)
-  app.use('/api/v1', bankingRouter)
+  app.use('/api/v1/onboarding', kycRouter)
   app.use('/api/v1/requests', requestsRouter)
+  app.use('/api/v1', bankingRouter)
   app.use('/', whatsappRouter)
 
   app.use(errorMiddleware)
