@@ -21,6 +21,7 @@ jest.mock('../../../apps/api/src/modules/kyc/documents.service', () => ({
 }))
 
 import supertest from 'supertest'
+import jwt from 'jsonwebtoken'
 import { createApp } from '../../../apps/api/src/app'
 import { agentAuth } from '../../../apps/api/src/modules/agent/agent.auth'
 const request = supertest(createApp())
@@ -62,5 +63,11 @@ describe('Agent module', () => {
     const t = await token()
     const res = await request.post('/api/v1/agent/kyc/app-1/reject').set('Authorization', `Bearer ${t}`).send({})
     expect(res.status).toBe(400)
+  })
+
+  it('rejects a JWT with a non-agent role (cross-role boundary)', async () => {
+    const customerToken = jwt.sign({ agentId: 'x', role: 'customer' }, process.env.JWT_SECRET as string, { expiresIn: '1h' })
+    const res = await request.get('/api/v1/agent/kyc/queue').set('Authorization', `Bearer ${customerToken}`)
+    expect(res.status).toBe(403)
   })
 })

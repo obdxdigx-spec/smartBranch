@@ -54,7 +54,7 @@ export const kycService = {
 
   async submit(applicationId: string, deps?: { ml?: MLClient; adapter?: CBSAdapter }): Promise<{ status: ApplicationStatus; cbsAccountNumber?: string }> {
     const application = await this.getApplication(applicationId)
-    if (!application) throw Errors.accountNotFound(applicationId)
+    if (!application) throw Errors.applicationNotFound(applicationId)
     await db.query(`UPDATE applications SET status = 'submitted', updated_at = NOW() WHERE id = $1`, [applicationId])
 
     const ml = deps?.ml ?? httpMLClient
@@ -83,7 +83,7 @@ export const kycService = {
 
   async approve(applicationId: string, agentId: string, deps?: { adapter?: CBSAdapter }): Promise<{ cbsAccountNumber: string }> {
     const application = await this.getApplication(applicationId)
-    if (!application) throw Errors.accountNotFound(applicationId)
+    if (!application) throw Errors.applicationNotFound(applicationId)
     const adapter = deps?.adapter ?? createAdapter()
     const { accountNumber } = await adapter.openAccount({
       applicantMobile: application.applicantMobile, productType: application.productType, personalDetails: application.personalDetails,

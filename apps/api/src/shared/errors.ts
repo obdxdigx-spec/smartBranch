@@ -16,6 +16,8 @@ export const Errors = {
     new AppError(429, `Too many attempts. Try again in ${minutesLeft} minutes`, 'OTP_LOCKED'),
   accountNotFound: (id: string) =>
     new AppError(404, `Account not found`, 'ACCOUNT_NOT_FOUND'),
+  applicationNotFound: (id: string) =>
+    new AppError(404, 'Application not found', 'APPLICATION_NOT_FOUND'),
   cbsUnavailable: () =>
     new AppError(503, 'Banking services temporarily unavailable', 'CBS_UNAVAILABLE'),
   forbidden: () => new AppError(403, 'Access denied', 'FORBIDDEN'),

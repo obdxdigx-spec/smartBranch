@@ -69,4 +69,23 @@ describe('Onboarding REST API', () => {
     expect(submit.body.status).toBe('approved')
     expect(submit.body.cbsAccountNumber).toMatch(/^ACC/)
   })
+
+  it('rejects an onboarding token used against a different application id (cross-application boundary)', async () => {
+    // Obtain a valid token for a freshly created application
+    const start = await request.post('/api/v1/onboarding/start').send({ mobile: '919111111111', productType: 'savings' })
+    expect(start.status).toBe(201)
+    const id = start.body.applicationId
+
+    const otp = redis.__store[`otp:919111111111`]
+    const verify = await request.post(`/api/v1/onboarding/${id}/verify-otp`).send({ otp })
+    expect(verify.status).toBe(200)
+    const token = verify.body.token
+
+    // Use that token against a DIFFERENT application id
+    const res = await request
+      .put(`/api/v1/onboarding/app-other-id`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ personalDetails: { name: 'X' } })
+    expect(res.status).toBe(401)
+  })
 })

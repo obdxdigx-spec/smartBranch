@@ -45,7 +45,6 @@ export const config = {
     webhookSecret: requireEnv('WHATSAPP_WEBHOOK_SECRET'),
   },
   ml: {
-    engine: process.env.ML_ENGINE ?? 'stub',
     serviceUrl: process.env.ML_SERVICE_URL ?? 'http://ml-service:8000',
   },
   kyc: {

@@ -39,9 +39,6 @@ services:
         condition: service_healthy
       ml-service:
         condition: service_healthy
-    volumes:
-      - ./apps/api:/app
-      - /app/node_modules
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
       interval: 10s
