@@ -76,6 +76,7 @@ export const bankingService = {
       return fds
     } catch (err) {
       if (err instanceof AppError) throw err
+      await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_fd', resourceId: accountId, status: 'failure' })
       throw Errors.cbsUnavailable()
     }
   },
@@ -89,7 +90,14 @@ export const bankingService = {
       return loan
     } catch (err) {
       if (err instanceof AppError) throw err
+      await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_loan', resourceId: accountId, status: 'failure' })
       throw Errors.cbsUnavailable()
     }
+  },
+
+  async getAccountDetails(customerId: string, accountId: string) {
+    const accounts = await adapter.getAccounts(customerId)
+    if (!accounts.find(a => a.id === accountId)) throw Errors.accountNotFound(accountId)
+    return adapter.getAccountDetails(accountId)
   },
 }

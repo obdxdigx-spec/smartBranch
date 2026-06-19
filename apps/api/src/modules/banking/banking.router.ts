@@ -2,7 +2,6 @@ import { Router, Request, Response, NextFunction } from 'express'
 import { authMiddleware } from '../../shared/middleware/auth.middleware'
 import { bankingService } from './banking.service'
 import { generateStatementPdf } from './pdf.service'
-import { createAdapter } from '../../adapters/cbs/adapter.factory'
 import { config } from '../../config'
 import { AppError } from '../../shared/errors'
 
@@ -30,7 +29,7 @@ bankingRouter.get('/accounts/:id/statement', async (req: Request, res: Response,
     const customerId = (req as any).customerId
     const txns = await bankingService.getStatement(customerId, { accountId: req.params.id, from, to })
     if (format === 'pdf') {
-      const account = await createAdapter().getAccountDetails(req.params.id)
+      const account = await bankingService.getAccountDetails(customerId, req.params.id)
       const pdf = await generateStatementPdf(account, txns, from, to, config.bankName)
       res.setHeader('Content-Type', 'application/pdf')
       res.setHeader('Content-Disposition', `attachment; filename="statement-${from}-${to}.pdf"`)

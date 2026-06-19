@@ -119,6 +119,11 @@ describe('GET /api/v1/accounts/:id/fd', () => {
     expect(res.status).toBe(200)
     expect(Array.isArray(res.body)).toBe(true)
   })
+
+  it('returns 401 for fd without token', async () => {
+    const res = await request.get('/api/v1/accounts/ACC001/fd')
+    expect(res.status).toBe(401)
+  })
 })
 
 describe('GET /api/v1/accounts/:id/loan', () => {
@@ -126,6 +131,11 @@ describe('GET /api/v1/accounts/:id/loan', () => {
     const res = await request.get('/api/v1/accounts/ACC001/loan').set('Authorization', `Bearer ${token}`)
     expect(res.status).toBe(200)
     expect(res.body).toMatchObject({ loanNumber: expect.any(String), emiAmount: expect.any(Number) })
+  })
+
+  it('returns 401 for loan without token', async () => {
+    const res = await request.get('/api/v1/accounts/ACC001/loan')
+    expect(res.status).toBe(401)
   })
 })
 
