@@ -5,3 +5,4 @@ apps/api/node_modules/
 apps/api/dist/
 apps/backoffice/node_modules/
 apps/backoffice/dist/
+apps/ml-service/.venv/
