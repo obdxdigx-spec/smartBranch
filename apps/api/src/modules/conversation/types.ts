@@ -5,6 +5,7 @@ export type FlowId =
   | 'balance' | 'mini_statement' | 'full_statement'
   | 'withdrawal' | 'chequebook' | 'dd' | 'stop_cheque'
   | 'fd_enquiry' | 'loan_summary'
+  | 'onboarding'
 
 export interface ConversationSession {
   mobile: string

@@ -23,6 +23,7 @@ export function buildMainMenu(): OutboundMessage {
         { id: 'menu_loan', title: 'Loan Summary' },
       ],
     },
+    { title: 'Onboarding', rows: [ { id: 'menu_open_account', title: 'Open an Account' } ] },
     {
       title: 'Service Requests',
       rows: [

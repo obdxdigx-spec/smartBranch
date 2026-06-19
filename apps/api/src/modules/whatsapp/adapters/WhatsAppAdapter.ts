@@ -6,4 +6,5 @@ export interface WhatsAppAdapter {
   sendButtons(to: string, body: string, buttons: Button[]): Promise<void>
   sendList(to: string, header: string, body: string, button: string, sections: ListSection[]): Promise<void>
   sendDocument(to: string, buffer: Buffer, filename: string, caption?: string): Promise<void>
+  downloadMedia(mediaId: string): Promise<{ buffer: Buffer; mimeType: string }>
 }

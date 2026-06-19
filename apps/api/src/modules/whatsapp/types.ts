@@ -1,10 +1,12 @@
 export interface NormalizedMessage {
   from: string          // E.164 mobile number, no '+'
   messageId: string
-  type: 'text' | 'button_reply' | 'list_reply'
+  type: 'text' | 'button_reply' | 'list_reply' | 'image'
   text?: string
   buttonId?: string
   listId?: string
+  mediaId?: string
+  mimeType?: string
   timestamp: number
 }
 

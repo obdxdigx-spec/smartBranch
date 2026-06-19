@@ -24,6 +24,9 @@ export class MetaCloudAdapter implements WhatsAppAdapter {
         if (i?.type === 'button_reply') return { ...base, type: 'button_reply', buttonId: i.button_reply.id, text: i.button_reply.title }
         if (i?.type === 'list_reply') return { ...base, type: 'list_reply', listId: i.list_reply.id, text: i.list_reply.title }
       }
+      if (message.type === 'image') {
+        return { ...base, type: 'image', mediaId: message.image?.id, mimeType: message.image?.mime_type }
+      }
       return null
     } catch (err) {
       logger.error('WhatsApp normalize failed', { error: String(err) })
@@ -76,6 +79,16 @@ export class MetaCloudAdapter implements WhatsAppAdapter {
     if (!upload.ok) throw new Error(`WhatsApp media upload failed: ${upload.status}`)
     const mediaId = (await upload.json() as any).id as string
     await this.post({ to, type: 'document', document: { id: mediaId, filename, caption } })
+  }
+
+  async downloadMedia(mediaId: string): Promise<{ buffer: Buffer; mimeType: string }> {
+    const metaRes = await fetch(`${GRAPH}/${mediaId}`, { headers: this.authHeader })
+    if (!metaRes.ok) throw new Error(`WhatsApp media lookup failed: ${metaRes.status}`)
+    const meta = (await metaRes.json()) as { url: string; mime_type: string }
+    const binRes = await fetch(meta.url, { headers: this.authHeader })
+    if (!binRes.ok) throw new Error(`WhatsApp media download failed: ${binRes.status}`)
+    const buffer = Buffer.from(await binRes.arrayBuffer())
+    return { buffer, mimeType: meta.mime_type }
   }
 }
 

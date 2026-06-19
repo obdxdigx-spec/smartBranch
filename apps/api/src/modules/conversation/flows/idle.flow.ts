@@ -13,6 +13,7 @@ const MENU_MAP: Record<string, FlowId> = {
   menu_chequebook: 'chequebook',
   menu_dd: 'dd',
   menu_stop_cheque: 'stop_cheque',
+  menu_open_account: 'onboarding',
 }
 
 export const idleFlow: Flow = {
