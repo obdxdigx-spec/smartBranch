@@ -84,4 +84,13 @@ describe('conversationEngine.handle', () => {
     expect(session!.pendingFlowId).toBeUndefined()
     expect(session!.flowId).toBe('idle')
   })
+
+  it('returns a text message (not silence) and resets to idle when OTP is locked out', async () => {
+    redis.__store[`otp_lock:${MOBILE}`] = '1'
+    const out = await conversationEngine.handle(listReply('menu_balance'))
+    expect(out.kind).toBe('text')
+    const session = await sessionService.get(MOBILE)
+    expect(session).not.toBeNull()
+    expect(session!.flowId).toBe('idle')
+  })
 })

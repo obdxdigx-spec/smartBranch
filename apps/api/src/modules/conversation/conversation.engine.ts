@@ -6,6 +6,7 @@ import { sessionService } from './session.service'
 import { otpService } from '../auth/otp.service'
 import { authService } from '../auth/auth.service'
 import { buildMainMenu, buildText } from './message.builder'
+import { AppError } from '../../shared/errors'
 
 function isResetCommand(msg: NormalizedMessage): boolean {
   return msg.type === 'text' && ['menu', '0'].includes((msg.text ?? '').trim().toLowerCase())
@@ -19,7 +20,12 @@ function isAuthed(session: ConversationSession): boolean {
 async function dispatch(session: ConversationSession, msg: NormalizedMessage): Promise<FlowResult> {
   const flow: Flow = getFlow(session.flowId)
   if (flow.requiresAuth && !isAuthed(session)) {
-    await otpService.generate(session.mobile)
+    try {
+      await otpService.generate(session.mobile)
+    } catch (err) {
+      const message = err instanceof AppError ? err.message : 'Unable to send a one-time password right now. Please try again later.'
+      return { session: { ...session, flowId: 'idle', flowState: 'menu', flowData: {}, pendingFlowId: undefined }, outbound: buildText(message) }
+    }
     return {
       session: { ...session, flowId: 'auth', flowState: 'await_otp', pendingFlowId: session.flowId },
       outbound: buildText('Your OTP has been sent to your registered mobile number. Please enter it now.'),

@@ -20,6 +20,7 @@ export function createApp() {
     max: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    skip: (req) => req.path.startsWith('/webhook/'),   // Meta bursts from few IPs; never throttle inbound webhooks
     message: { error: 'RATE_LIMITED', message: 'Too many requests, please try again later' },
   })
   app.use(limiter)

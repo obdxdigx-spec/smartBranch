@@ -9,7 +9,7 @@ function selectedAccountId(msg: NormalizedMessage): string | null {
   return msg.type === 'list_reply' && msg.listId?.startsWith('acct:') ? msg.listId.slice('acct:'.length) : null
 }
 const confirmButtons = () => buildButtons('Confirm this request?', [{ id: 'confirm_yes', title: 'Confirm' }, { id: 'confirm_no', title: 'Cancel' }])
-const reset = (s: ConversationSession): ConversationSession => ({ ...s, flowId: 'idle', flowState: 'menu', flowData: {} })
+const reset = (s: ConversationSession): ConversationSession => ({ ...s, flowId: 'idle', flowState: 'menu', flowData: {}, activeAccountId: undefined })
 
 export const withdrawalFlow: Flow = {
   id: 'withdrawal',
