@@ -22,7 +22,7 @@ class StubEngine:
         )
 
     def classify(self, image: str, stub: Optional[StubDirective]) -> ClassifyResponse:
-        doc_type = stub.docType if (stub and stub.docType) else "passport"
+        doc_type = stub.docType if (stub and stub.docType is not None) else "passport"
         return ClassifyResponse(docType=doc_type, confidence=_conf(stub))
 
     def face_match(self, selfie: str, id_photo: str, stub: Optional[StubDirective]) -> FaceMatchResponse:

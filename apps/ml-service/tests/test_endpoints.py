@@ -31,3 +31,10 @@ def test_liveness_stub_directive_forces_low():
 def test_fraud_check_default_no_duplicate():
     r = client.post("/fraud-check", json={"docs": ["a", "b"]})
     assert r.json() == {"duplicate": False, "matches": [], "confidence": 95.0}
+
+
+def test_classify_stub_directive_overrides_doctype():
+    r = client.post("/classify", json={"image": "x", "_stub": {"docType": "national_id"}})
+    body = r.json()
+    assert body["docType"] == "national_id"
+    assert body["confidence"] == 95.0
