@@ -79,4 +79,15 @@ describe('MockAdapter', () => {
   it('getLoanSummary throws for account with no loan', async () => {
     await expect(adapter.getLoanSummary('ACC002')).rejects.toThrow()
   })
+
+  it('openAccount returns a new account number', async () => {
+    const res = await adapter.openAccount({ applicantMobile: '919999999999', productType: 'savings', personalDetails: { name: 'A' } })
+    expect(res.accountNumber).toMatch(/^ACC/)
+  })
+
+  it('openAccount returns a distinct number each call', async () => {
+    const a = await adapter.openAccount({ applicantMobile: '1', productType: 'savings', personalDetails: {} })
+    const b = await adapter.openAccount({ applicantMobile: '2', productType: 'savings', personalDetails: {} })
+    expect(a.accountNumber).not.toEqual(b.accountNumber)
+  })
 })

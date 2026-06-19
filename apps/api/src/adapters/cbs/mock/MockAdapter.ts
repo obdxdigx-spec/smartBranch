@@ -1,4 +1,4 @@
-import { CBSAdapter, BalanceResult, FDSummary, LoanSummary } from '../CBSAdapter'
+import { CBSAdapter, BalanceResult, FDSummary, LoanSummary, OpenAccountRequest } from '../CBSAdapter'
 import { Account, Transaction, StatementRequest } from '../../../shared/types'
 
 const ACCOUNTS: Account[] = [
@@ -41,6 +41,8 @@ const FDS: Record<string, FDSummary[]> = {
     },
   ],
 }
+
+let openedSeq = 1000
 
 const LOANS: Record<string, LoanSummary> = {
   ACC001: {
@@ -95,5 +97,10 @@ export class MockAdapter implements CBSAdapter {
     const loan = LOANS[accountId]
     if (!loan) throw new Error(`No loan found for account ${accountId}`)
     return loan
+  }
+
+  async openAccount(_req: OpenAccountRequest): Promise<{ accountNumber: string }> {
+    openedSeq += 1
+    return { accountNumber: `ACC${openedSeq}` }
   }
 }

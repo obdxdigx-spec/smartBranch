@@ -1,4 +1,4 @@
-import { CBSAdapter, BalanceResult, FDSummary, LoanSummary } from '../CBSAdapter'
+import { CBSAdapter, BalanceResult, FDSummary, LoanSummary, OpenAccountRequest } from '../CBSAdapter'
 import { Account, Transaction, StatementRequest } from '../../../shared/types'
 import { FlexcubeWebServiceClient } from './FlexcubeWebServiceClient'
 import { FlexcubeDBReader } from './FlexcubeDBReader'
@@ -60,5 +60,11 @@ export class FlexcubeAdapter implements CBSAdapter {
 
   async getLoanSummary(accountId: string): Promise<LoanSummary> {
     return this.db.getLoanSummary(accountId)
+  }
+
+  async openAccount(req: OpenAccountRequest): Promise<{ accountNumber: string }> {
+    // FLEXCUBE account creation goes through the web service (write path).
+    // Wired against the live WS in a later phase; not exercised in Phase 3 (mock mode).
+    throw new Error('FlexcubeAdapter.openAccount not implemented in Phase 3')
   }
 }

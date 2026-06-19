@@ -23,6 +23,12 @@ export interface LoanSummary {
   currency: string
 }
 
+export interface OpenAccountRequest {
+  applicantMobile: string
+  productType: string
+  personalDetails: Record<string, unknown>
+}
+
 export interface CBSAdapter {
   ping(): Promise<boolean>
   getAccounts(customerId: string): Promise<Account[]>
@@ -32,4 +38,5 @@ export interface CBSAdapter {
   getCustomerByMobile(mobile: string): Promise<string | null>
   getFDSummary(accountId: string): Promise<FDSummary[]>
   getLoanSummary(accountId: string): Promise<LoanSummary>
+  openAccount(req: OpenAccountRequest): Promise<{ accountNumber: string }>
 }
