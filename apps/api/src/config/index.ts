@@ -37,6 +37,7 @@ export const config = {
     gatewayUrl: process.env.SMS_GATEWAY_URL ?? '',
     apiKey: process.env.SMS_GATEWAY_API_KEY ?? '',
   },
+  bankName: requireEnv('BANK_NAME'),
 }
 
 function requireEnv(key: string): string {

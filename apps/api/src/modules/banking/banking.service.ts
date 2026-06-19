@@ -1,5 +1,5 @@
 import { createAdapter } from '../../adapters/cbs/adapter.factory'
-import { Errors } from '../../shared/errors'
+import { Errors, AppError } from '../../shared/errors'
 import { Account, StatementRequest } from '../../shared/types'
 import { audit } from '../audit/audit.service'
 
@@ -63,6 +63,32 @@ export const bankingService = {
       return txns
     } catch {
       await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_statement', resourceId: req.accountId, status: 'failure' })
+      throw Errors.cbsUnavailable()
+    }
+  },
+
+  async getFDSummary(customerId: string, accountId: string) {
+    const accounts = await adapter.getAccounts(customerId)
+    if (!accounts.find(a => a.id === accountId)) throw Errors.accountNotFound(accountId)
+    try {
+      const fds = await adapter.getFDSummary(accountId)
+      await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_fd', resourceId: accountId, status: 'success' })
+      return fds
+    } catch (err) {
+      if (err instanceof AppError) throw err
+      throw Errors.cbsUnavailable()
+    }
+  },
+
+  async getLoanSummary(customerId: string, accountId: string) {
+    const accounts = await adapter.getAccounts(customerId)
+    if (!accounts.find(a => a.id === accountId)) throw Errors.accountNotFound(accountId)
+    try {
+      const loan = await adapter.getLoanSummary(accountId)
+      await audit.log({ actorType: 'customer', actorId: customerId, module: 'banking', operation: 'get_loan', resourceId: accountId, status: 'success' })
+      return loan
+    } catch (err) {
+      if (err instanceof AppError) throw err
       throw Errors.cbsUnavailable()
     }
   },

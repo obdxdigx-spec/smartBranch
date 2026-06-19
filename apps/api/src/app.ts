@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit'
 import { errorMiddleware } from './shared/middleware/error.middleware'
 import { authRouter } from './modules/auth/auth.router'
 import { bankingRouter } from './modules/banking/banking.router'
+import { requestsRouter } from './modules/requests/requests.router'
 
 export function createApp() {
   const app = express()
@@ -33,6 +34,7 @@ export function createApp() {
 
   app.use('/api/v1/auth', authRouter)
   app.use('/api/v1', bankingRouter)
+  app.use('/api/v1/requests', requestsRouter)
 
   app.use(errorMiddleware)
   return app

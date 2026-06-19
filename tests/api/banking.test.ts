@@ -112,3 +112,32 @@ describe('GET /api/v1/accounts/:id/statement', () => {
     expect(res.status).toBe(401)
   })
 })
+
+describe('GET /api/v1/accounts/:id/fd', () => {
+  it('returns FD summaries for an owned account', async () => {
+    const res = await request.get('/api/v1/accounts/ACC001/fd').set('Authorization', `Bearer ${token}`)
+    expect(res.status).toBe(200)
+    expect(Array.isArray(res.body)).toBe(true)
+  })
+})
+
+describe('GET /api/v1/accounts/:id/loan', () => {
+  it('returns the loan summary for an owned account', async () => {
+    const res = await request.get('/api/v1/accounts/ACC001/loan').set('Authorization', `Bearer ${token}`)
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ loanNumber: expect.any(String), emiAmount: expect.any(Number) })
+  })
+})
+
+describe('GET /api/v1/accounts/:id/statement?format=pdf', () => {
+  it('returns a PDF document', async () => {
+    const res = await request
+      .get('/api/v1/accounts/ACC001/statement?from=2026-01-01&to=2026-01-31&format=pdf')
+      .set('Authorization', `Bearer ${token}`)
+      .buffer(true)
+      .parse((r, cb) => { const chunks: Buffer[] = []; r.on('data', (c: Buffer) => chunks.push(c)); r.on('end', () => cb(null, Buffer.concat(chunks))) })
+    expect(res.status).toBe(200)
+    expect(res.headers['content-type']).toContain('application/pdf')
+    expect((res.body as Buffer).subarray(0, 5).toString('latin1')).toBe('%PDF-')
+  })
+})

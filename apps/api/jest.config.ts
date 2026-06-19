@@ -9,6 +9,7 @@ process.env.POSTGRES_DB = process.env.POSTGRES_DB || 'smartbranch'
 process.env.POSTGRES_USER = process.env.POSTGRES_USER || 'smartbranch'
 process.env.POSTGRES_PASSWORD = process.env.POSTGRES_PASSWORD || 'changeme'
 process.env.REDIS_URL = process.env.REDIS_URL || 'redis://:changeme@redis:6379'
+process.env.BANK_NAME = process.env.BANK_NAME || 'Test Bank'
 
 const config: Config = {
   testEnvironment: 'node',
