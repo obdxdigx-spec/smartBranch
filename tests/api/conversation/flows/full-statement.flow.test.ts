@@ -49,6 +49,7 @@ describe('fullStatementFlow', () => {
   it('rejects a range over 90 days', async () => {
     const s = { ...singleAccountSession(), flowState: 'await_to', flowData: { from: '2026-01-01' } }
     const res = await fullStatementFlow.step(s, m('30/06/2026'))
+    expect(res.outbound?.kind).toBe('text')
     if (res.outbound?.kind === 'text') expect(res.outbound.body).toMatch(/90 days/)
     expect(res.session.flowState).toBe('await_to')
   })

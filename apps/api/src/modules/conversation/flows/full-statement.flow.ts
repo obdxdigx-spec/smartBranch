@@ -63,7 +63,7 @@ export const fullStatementFlow: Flow = {
     const account = await createAdapter().getAccountDetails(accountId)
     const pdf = await generateStatementPdf(account, txns, from, toIso, config.bankName)
     return {
-      session: { ...session, flowId: 'idle', flowState: 'menu', flowData: {} },
+      session: { ...session, flowId: 'idle', flowState: 'menu', flowData: {}, activeAccountId: undefined },
       outbound: buildDocument(pdf, `statement-${from}-${toIso}.pdf`, 'Your account statement'),
     }
   },
