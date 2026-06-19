@@ -26,6 +26,7 @@ const ACCOUNTS: Account[] = [
 
 const MOBILE_TO_CUSTOMER: Record<string, string> = {
   '9999999999': 'CUST001',
+  '919999999999': 'CUST001',   // E.164 format (with country code) for WhatsApp flows
 }
 
 const FDS: Record<string, FDSummary[]> = {
