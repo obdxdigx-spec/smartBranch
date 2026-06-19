@@ -10,6 +10,10 @@ process.env.POSTGRES_USER = process.env.POSTGRES_USER || 'smartbranch'
 process.env.POSTGRES_PASSWORD = process.env.POSTGRES_PASSWORD || 'changeme'
 process.env.REDIS_URL = process.env.REDIS_URL || 'redis://:changeme@redis:6379'
 process.env.BANK_NAME = process.env.BANK_NAME || 'Test Bank'
+process.env.WHATSAPP_PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID || 'test-phone-id'
+process.env.WHATSAPP_ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN || 'test-access-token'
+process.env.WHATSAPP_VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || 'test-verify-token'
+process.env.WHATSAPP_WEBHOOK_SECRET = process.env.WHATSAPP_WEBHOOK_SECRET || 'test-webhook-secret'
 
 const config: Config = {
   testEnvironment: 'node',

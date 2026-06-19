@@ -38,6 +38,12 @@ export const config = {
     apiKey: process.env.SMS_GATEWAY_API_KEY ?? '',
   },
   bankName: requireEnv('BANK_NAME'),
+  whatsapp: {
+    phoneNumberId: requireEnv('WHATSAPP_PHONE_NUMBER_ID'),
+    accessToken: requireEnv('WHATSAPP_ACCESS_TOKEN'),
+    verifyToken: requireEnv('WHATSAPP_VERIFY_TOKEN'),
+    webhookSecret: requireEnv('WHATSAPP_WEBHOOK_SECRET'),
+  },
 }
 
 function requireEnv(key: string): string {

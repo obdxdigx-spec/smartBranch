@@ -4,9 +4,13 @@ import { errorMiddleware } from './shared/middleware/error.middleware'
 import { authRouter } from './modules/auth/auth.router'
 import { bankingRouter } from './modules/banking/banking.router'
 import { requestsRouter } from './modules/requests/requests.router'
+import { whatsappRouter } from './modules/whatsapp/whatsapp.router'
 
 export function createApp() {
   const app = express()
+
+  // Raw body ONLY for the WhatsApp webhook (needed for HMAC) — must precede express.json()
+  app.use('/webhook/whatsapp', express.raw({ type: '*/*' }))
   app.use(express.json())
 
   // TODO Phase 2: replace in-memory store with Redis store before horizontal scale
@@ -35,6 +39,7 @@ export function createApp() {
   app.use('/api/v1/auth', authRouter)
   app.use('/api/v1', bankingRouter)
   app.use('/api/v1/requests', requestsRouter)
+  app.use('/', whatsappRouter)
 
   app.use(errorMiddleware)
   return app
