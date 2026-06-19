@@ -36,6 +36,7 @@ const config: Config = {
           resolveJsonModule: true,
           typeRoots: [path.resolve(__dirname, 'node_modules/@types')],
           baseUrl: '.',
+          // Test-only module-resolution aid: ensures bare imports (e.g. axios) resolve from apps/api/node_modules
           paths: {
             '*': [path.resolve(__dirname, 'node_modules/*')],
           },
