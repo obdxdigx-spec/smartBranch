@@ -24,6 +24,12 @@ describe('MetaCloudAdapter.normalize', () => {
     const payload = { entry: [{ changes: [{ value: { statuses: [{ id: 's1', status: 'delivered' }] } }] }] }
     expect(adapter.normalize(payload)).toBeNull()
   })
+
+  it('normalizes an interactive button_reply', () => {
+    const payload = { entry: [{ changes: [{ value: { messages: [{ from: '91', id: 'w3', timestamp: '1', type: 'interactive', interactive: { type: 'button_reply', button_reply: { id: 'btn_balance', title: 'Balance' } } }] } }] }] }
+    const msg = adapter.normalize(payload)
+    expect(msg).toMatchObject({ type: 'button_reply', buttonId: 'btn_balance' })
+  })
 })
 
 describe('verifyWebhookSignature', () => {

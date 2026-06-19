@@ -7,6 +7,7 @@ export function verifyWebhookSignature(rawBody: Buffer, signatureHeader: string 
   if (!signatureHeader || !signatureHeader.startsWith('sha256=')) return false
   const expected = createHmac('sha256', config.whatsapp.webhookSecret).update(rawBody).digest('hex')
   const provided = signatureHeader.slice('sha256='.length)
+  if (provided.length !== expected.length) return false
   const a = Buffer.from(expected, 'hex')
   const b = Buffer.from(provided, 'hex')
   if (a.length !== b.length) return false
