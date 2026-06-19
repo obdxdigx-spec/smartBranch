@@ -46,4 +46,37 @@ describe('MockAdapter', () => {
       })
     })
   })
+
+  it('getFDSummary returns FDs for ACC001', async () => {
+    const fds = await adapter.getFDSummary('ACC001')
+    expect(fds.length).toBeGreaterThan(0)
+    expect(fds[0]).toMatchObject({
+      fdNumber: expect.any(String),
+      principalAmount: expect.any(Number),
+      interestRate: expect.any(Number),
+      maturityDate: expect.any(String),
+      maturityAmount: expect.any(Number),
+      currency: expect.any(String),
+    })
+  })
+
+  it('getFDSummary returns empty array for account with no FDs', async () => {
+    const fds = await adapter.getFDSummary('ACC002')
+    expect(fds).toEqual([])
+  })
+
+  it('getLoanSummary returns loan for ACC001', async () => {
+    const loan = await adapter.getLoanSummary('ACC001')
+    expect(loan).toMatchObject({
+      loanNumber: expect.any(String),
+      outstandingBalance: expect.any(Number),
+      emiAmount: expect.any(Number),
+      nextDueDate: expect.any(String),
+      currency: expect.any(String),
+    })
+  })
+
+  it('getLoanSummary throws for account with no loan', async () => {
+    await expect(adapter.getLoanSummary('ACC002')).rejects.toThrow()
+  })
 })

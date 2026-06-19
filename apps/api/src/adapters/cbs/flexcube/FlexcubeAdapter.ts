@@ -1,4 +1,4 @@
-import { CBSAdapter, BalanceResult } from '../CBSAdapter'
+import { CBSAdapter, BalanceResult, FDSummary, LoanSummary } from '../CBSAdapter'
 import { Account, Transaction, StatementRequest } from '../../../shared/types'
 import { FlexcubeWebServiceClient } from './FlexcubeWebServiceClient'
 import { FlexcubeDBReader } from './FlexcubeDBReader'
@@ -52,5 +52,13 @@ export class FlexcubeAdapter implements CBSAdapter {
     // TODO Phase 2: implement mobile-to-customer lookup via FLEXCUBE host
     logger.warn('getCustomerByMobile not implemented in FlexcubeAdapter — returning null, auth will produce 401')
     return null
+  }
+
+  async getFDSummary(accountId: string): Promise<FDSummary[]> {
+    return this.db.getFDSummary(accountId)
+  }
+
+  async getLoanSummary(accountId: string): Promise<LoanSummary> {
+    return this.db.getLoanSummary(accountId)
   }
 }

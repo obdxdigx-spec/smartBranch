@@ -1,4 +1,4 @@
-import { CBSAdapter, BalanceResult } from '../CBSAdapter'
+import { CBSAdapter, BalanceResult, FDSummary, LoanSummary } from '../CBSAdapter'
 import { Account, Transaction, StatementRequest } from '../../../shared/types'
 
 const ACCOUNTS: Account[] = [
@@ -26,6 +26,29 @@ const ACCOUNTS: Account[] = [
 
 const MOBILE_TO_CUSTOMER: Record<string, string> = {
   '9999999999': 'CUST001',
+}
+
+const FDS: Record<string, FDSummary[]> = {
+  ACC001: [
+    {
+      fdNumber: 'FD0001',
+      principalAmount: 200000,
+      interestRate: 7.5,
+      maturityDate: '2027-06-18',
+      maturityAmount: 230000,
+      currency: 'INR',
+    },
+  ],
+}
+
+const LOANS: Record<string, LoanSummary> = {
+  ACC001: {
+    loanNumber: 'LN0001',
+    outstandingBalance: 500000,
+    emiAmount: 12500,
+    nextDueDate: '2026-07-05',
+    currency: 'INR',
+  },
 }
 
 export class MockAdapter implements CBSAdapter {
@@ -61,5 +84,15 @@ export class MockAdapter implements CBSAdapter {
   // Used by auth module to look up customer from mobile number
   async getCustomerByMobile(mobile: string): Promise<string | null> {
     return MOBILE_TO_CUSTOMER[mobile] ?? null
+  }
+
+  async getFDSummary(accountId: string): Promise<FDSummary[]> {
+    return FDS[accountId] ?? []
+  }
+
+  async getLoanSummary(accountId: string): Promise<LoanSummary> {
+    const loan = LOANS[accountId]
+    if (!loan) throw new Error(`No loan found for account ${accountId}`)
+    return loan
   }
 }
