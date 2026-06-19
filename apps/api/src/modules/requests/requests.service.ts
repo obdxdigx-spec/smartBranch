@@ -82,6 +82,7 @@ export const requestsService = {
       [requestId],
     )
     const row = result.rows[0]
+    // Collapse not-found → forbidden to prevent ID enumeration
     if (!row || row.customer_id !== customerId) throw Errors.forbidden()
     return {
       id: row.id,
