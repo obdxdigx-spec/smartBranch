@@ -14,6 +14,7 @@ process.env.WHATSAPP_PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID || '
 process.env.WHATSAPP_ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN || 'test-access-token'
 process.env.WHATSAPP_VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || 'test-verify-token'
 process.env.WHATSAPP_WEBHOOK_SECRET = process.env.WHATSAPP_WEBHOOK_SECRET || 'test-webhook-secret'
+process.env.ML_SERVICE_URL = process.env.ML_SERVICE_URL || 'http://ml-service:8000'
 
 const config: Config = {
   testEnvironment: 'node',
@@ -34,6 +35,10 @@ const config: Config = {
           skipLibCheck: true,
           resolveJsonModule: true,
           typeRoots: [path.resolve(__dirname, 'node_modules/@types')],
+          baseUrl: '.',
+          paths: {
+            '*': [path.resolve(__dirname, 'node_modules/*')],
+          },
         },
       },
     ],

@@ -44,6 +44,18 @@ export const config = {
     verifyToken: requireEnv('WHATSAPP_VERIFY_TOKEN'),
     webhookSecret: requireEnv('WHATSAPP_WEBHOOK_SECRET'),
   },
+  ml: {
+    engine: process.env.ML_ENGINE ?? 'stub',
+    serviceUrl: process.env.ML_SERVICE_URL ?? 'http://ml-service:8000',
+  },
+  kyc: {
+    thresholds: {
+      ocrMin: parseInt(process.env.KYC_OCR_MIN ?? '80', 10),
+      faceMatchMin: parseInt(process.env.KYC_FACE_MATCH_MIN ?? '80', 10),
+      livenessMin: parseInt(process.env.KYC_LIVENESS_MIN ?? '80', 10),
+    },
+    productTiers: { savings: 2, current: 1 } as Record<string, 1 | 2>,
+  },
 }
 
 function requireEnv(key: string): string {
