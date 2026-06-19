@@ -75,4 +75,13 @@ describe('conversationEngine.handle', () => {
     expect(saved).not.toBeNull()
     expect(redis.__client.set).toHaveBeenCalledWith(`conv:${MOBILE}`, expect.any(String), { EX: 1800 })
   })
+
+  it('reset clears pendingFlowId and returns to idle', async () => {
+    await conversationEngine.handle(listReply('menu_balance'))  // → auth gate, sets pendingFlowId='balance'
+    await conversationEngine.handle(text('0'))                  // reset command
+    const session = await sessionService.get(MOBILE)
+    expect(session).not.toBeNull()
+    expect(session!.pendingFlowId).toBeUndefined()
+    expect(session!.flowId).toBe('idle')
+  })
 })

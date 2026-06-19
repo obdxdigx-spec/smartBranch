@@ -33,13 +33,14 @@ export const conversationEngine = {
     let session = (await sessionService.get(msg.from)) ?? createIdleSession(msg.from)
 
     if (isResetCommand(msg)) {
-      session = { ...session, flowId: 'idle', flowState: 'menu', flowData: {} }
+      session = { ...session, flowId: 'idle', flowState: 'menu', flowData: {}, pendingFlowId: undefined }
       await sessionService.save(session)   // refresh TTL
       return buildMainMenu()
     }
 
     let result = await dispatch(session, msg)
     let guard = 0
+    // bounded re-dispatch: menu-select→flow and auth→resume are each one hop; 6 is ample headroom
     while (result.outbound === null && guard++ < 6) {
       result = await dispatch(result.session, ENTER)
     }
